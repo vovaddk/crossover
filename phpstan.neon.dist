@@ -1,0 +1,16 @@
+includes:
+	- vendor/szepeviktor/phpstan-wordpress/extension.neon
+
+parameters:
+	level: 6
+	phpVersion:
+		min: 70400
+		max: 80500
+	paths:
+		- plugin
+	bootstrapFiles:
+		- vendor/php-stubs/wp-cli-stubs/wp-cli-stubs.php
+		- tests/phpstan-bootstrap.php
+	tmpDir: .cache/phpstan
+	scanFiles:
+		- tests/stubs/elementor.php

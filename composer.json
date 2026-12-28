@@ -1,0 +1,33 @@
+{
+	"name": "vovaddk/crossover",
+	"description": "Turns Elementor pages into ordinary, editable WordPress blocks and reports what did not carry over.",
+	"type": "wordpress-plugin",
+	"license": "MIT",
+	"require": {
+		"php": ">=7.4"
+	},
+	"require-dev": {
+		"php-stubs/wp-cli-stubs": "^2.12 || ^3.0",
+		"phpstan/phpstan": "^2.4",
+		"phpunit/phpunit": "^9.6",
+		"szepeviktor/phpstan-wordpress": "^2.0",
+		"wp-coding-standards/wpcs": "^3.4"
+	},
+	"autoload-dev": {
+		"classmap": ["tests/php/"]
+	},
+	"config": {
+		"sort-packages": true,
+		"platform": {
+			"php": "7.4.33"
+		},
+		"allow-plugins": {
+			"dealerdirect/phpcodesniffer-composer-installer": true
+		}
+	},
+	"scripts": {
+		"lint": "phpcs",
+		"analyse": "phpstan analyse --memory-limit=1G",
+		"test": "phpunit"
+	}
+}

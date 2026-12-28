@@ -1,0 +1,99 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  code:
+    name: Code style, static analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer:v2
+      - run: composer install --no-interaction --no-progress
+      - run: composer lint
+      - run: composer analyse
+      - run: node --check plugin/assets/admin.js
+
+  test:
+    name: WordPress ${{ matrix.wp }}, Elementor ${{ matrix.elementor }}, PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { wp: '7.2', elementor: '4.4.4', php: '8.5' }
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+    env:
+      WP_DB_HOST: 127.0.0.1
+      WP_DB_USER: root
+      WP_DB_PASSWORD: root
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: curl, exif, fileinfo, gd, intl, mbstring, mysqli, zip
+          ini-values: memory_limit=512M
+          coverage: none
+          tools: composer:v2
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: composer install --no-interaction --no-progress
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node tools/site.mjs create ci --wp=${{ matrix.wp }} --elementor=${{ matrix.elementor }} --db=mysql
+      - run: node tools/site.mjs test ci
+      - name: Build the test pages with Elementor
+        run: node tools/site.mjs wp ci eval-file tests/pages/build.php --user=admin
+      - name: Convert them
+        run: node tools/site.mjs wp ci eval-file tests/pages/convert.php --user=admin
+      - name: Open the drafts in the editor and compare the pages
+        run: node tools/check.mjs ci
+      - name: Whole way with the real commands and the admin screen
+        run: node tools/journey.mjs ci
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: comparison-${{ matrix.wp }}-${{ matrix.elementor }}
+          path: .results/
+          include-hidden-files: true
+          if-no-files-found: ignore
+
+  plugin-check:
+    name: Plugin Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: wordpress/plugin-check-action@v1
+        with:
+          build-dir: ./plugin
+          slug: crossover

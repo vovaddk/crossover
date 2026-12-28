@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<phpunit
+	bootstrap="tests/php/bootstrap.php"
+	colors="true"
+	beStrictAboutOutputDuringTests="true"
+	failOnRisky="true"
+	failOnWarning="true"
+	cacheResultFile=".cache/phpunit.result.cache"
+>
+	<testsuites>
+		<testsuite name="crossover">
+			<directory>tests/php</directory>
+		</testsuite>
+	</testsuites>
+</phpunit>

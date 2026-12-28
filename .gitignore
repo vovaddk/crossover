@@ -1,0 +1,13 @@
+/.cache/
+/.sites/
+/.tmp/
+/.impeccable/
+/node_modules/
+/vendor/
+/dist/
+/test-results/
+.phpunit.result.cache
+.phpstan.cache
+.env
+.DS_Store
+/.results/

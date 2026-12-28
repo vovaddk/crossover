@@ -1,0 +1,17 @@
+{
+	"name": "crossover-tools",
+	"private": true,
+	"description": "Development tools of the Crossover plugin. The plugin itself needs no build.",
+	"type": "module",
+	"engines": {
+		"node": ">=22"
+	},
+	"scripts": {
+		"site": "node tools/site.mjs"
+	},
+	"devDependencies": {
+		"pixelmatch": "^7.1.0",
+		"playwright": "1.65.2",
+		"pngjs": "^7.0.0"
+	}
+}
